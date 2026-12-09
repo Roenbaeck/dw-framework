@@ -66,7 +66,7 @@ written as JavaScript (`.js` files with `/*~ ... ~*/` text blocks) have been rem
 older version of this repository, up to commit `917c7ee`, has them.
 `-Renderer Sisula` is still accepted; `-Renderer Sisulator` is not.
 `code/sisula.js` is the renderer
-vendored from the sisula repository (commit `57b6bbe`).
+vendored from the sisula repository (release `1.1.1`, commit `668b34e`).
 
 `Sisulate.bat` and `SisulateWSH.bat` now call the PowerShell generator. Unlike
 the old batch implementations, they do not run `Variables.BAT`: `code\VariablesBat.ps1`
