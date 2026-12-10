@@ -32,7 +32,7 @@ $sourceMeta.beginInsertView$
     SELECT
 $/ if isBulk
 $/ foreach term in source.firstPart.terms
-        [$term.name$]$/ if not term.last() ,$/ endif
+        [$term.name$]${not term.last() ? ","}$
 $/ endfor
     FROM
         [$sourceSchema$].[$source.qualified$_RawSplit];

@@ -52,10 +52,8 @@ $/ foreach key in part.keys
     OR
 $/ endfor
 $/ foreach term in part.terms
-        [$term.name$_Error] is not null$/ if term.last() ;$/ endif
-$/ if not term.last()
-    OR
-$/ endif
+        [$term.name$_Error] is not null${term.last() ? ";"}$
+    OR   $/ when not term.last()
 $/ endfor
     ');
 $/ endfor

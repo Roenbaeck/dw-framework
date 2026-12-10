@@ -51,21 +51,19 @@ $/ foreach term in part.terms
         m.[$term.name$] as [$term.name$_Match],
         t.[$term.name$],
         CASE
-$/ if term.isKey
-            WHEN t.[$term.name$] is null THEN ''Null value not allowed''
-$/ endif
+            WHEN t.[$term.name$] is null THEN ''Null value not allowed''   $/ when term.isKey
             WHEN t.[$term.name$] is not null AND [$sourceSchema$].IsType(t.[$term.name$], ''$term.format$'') = 0 THEN ''Conversion to $term.format$ failed''
-        END AS [$term.name$_Error]$/ if not term.last() or part.keys ,$/ endif
+        END AS [$term.name$_Error]${not term.last() or part.keys ? ","}$
 $/ endfor
 $/ foreach key in part.keys
         ROW_NUMBER() OVER (
             PARTITION BY
 $/ foreach component in key.components
-                t.[$component.of$]$/ if not component.last() ,$/ endif
+                t.[$component.of$]${not component.last() ? ","}$
 $/ endfor
             ORDER BY
                 t._id
-        ) - 1 as $key.name$_Duplicate$/ if not key.last() ,$/ endif
+        ) - 1 as $key.name$_Duplicate${not key.last() ? ","}$
 $/ endfor
 $/ if isBulk
     FROM (
@@ -75,7 +73,7 @@ $/ if isBulk
             metadata_JB_ID,
             _timestamp,
 $/ foreach term in part.terms
-			NULLIF([$term.name$], ''$term.nulls$'') AS [$term.name$]$/ if not term.last() ,$/ endif
+			NULLIF([$term.name$], ''$term.nulls$'') AS [$term.name$]${not term.last() ? ","}$
 $/ endfor
 $/ if part.hasQuery
         FROM (
@@ -104,7 +102,7 @@ $/ endif
     CROSS APPLY (
 		SELECT
 $/ foreach term in part.terms
-			NULLIF([$term.position$], ''$term.nulls$'') AS [$term.name$]$/ if not term.last() ,$/ endif
+			NULLIF([$term.position$], ''$term.nulls$'') AS [$term.name$]${not term.last() ? ","}$
 $/ endfor
 		FROM (
             SELECT
@@ -125,7 +123,7 @@ $/ endif
             metadata_JB_ID,
             _timestamp,
 $/ foreach term in part.terms
-            $term.transformation$ AS [$term.name$]$/ if not term.last() ,$/ endif
+            $term.transformation$ AS [$term.name$]${not term.last() ? ","}$
 $/ endfor
     ) t;
     ');

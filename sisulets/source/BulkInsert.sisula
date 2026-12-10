@@ -37,36 +37,18 @@ $sourceMeta.bulkSourceToTarget$
         BULK INSERT [$sourceSchema$].[$source.qualified$_Insert]
         FROM ''' + @filename + '''
         WITH (
-$/ if source.present.format
-            FORMAT          = ''$source.format$'',
-$/ endif
-$/ if source.present.codepage
-            CODEPAGE        = ''$source.codepage$'',
-$/ endif
+            FORMAT          = ''$source.format$'',   $/ when source.present.format
+            CODEPAGE        = ''$source.codepage$'',   $/ when source.present.codepage
 $/ if isBulk
-$/ if source.present.fieldquote
-            FIELDQUOTE      = ''$source.fieldquote$'',
-$/ endif
-$/ if hasFormatFile
-            FORMATFILE      = ''$formatFile$'',
-$/ endif
+            FIELDQUOTE      = ''$source.fieldquote$'',   $/ when source.present.fieldquote
+            FORMATFILE      = ''$formatFile$'',   $/ when hasFormatFile
 $/ else
-$/ if source.present.datafiletype
-            DATAFILETYPE    = ''$source.datafiletype$'',
+            DATAFILETYPE    = ''$source.datafiletype$'',   $/ when source.present.datafiletype
+            FIELDQUOTE      = ''$source.fieldquote$'',   $/ when source.present.fieldquote
+            FIELDTERMINATOR = ''$source.fieldterminator$'',   $/ when source.present.fieldterminator
+            ROWTERMINATOR   = ''$source.rowterminator$'',   $/ when source.present.rowterminator
 $/ endif
-$/ if source.present.fieldquote
-            FIELDQUOTE      = ''$source.fieldquote$'',
-$/ endif
-$/ if source.present.fieldterminator
-            FIELDTERMINATOR = ''$source.fieldterminator$'',
-$/ endif
-$/ if source.present.rowterminator
-            ROWTERMINATOR   = ''$source.rowterminator$'',
-$/ endif
-$/ endif
-$/ if source.present.firstrow
-            FIRSTROW        = $source.firstrow$,
-$/ endif
+            FIRSTROW        = $source.firstrow$,   $/ when source.present.firstrow
             TABLOCK
         );
     ');
@@ -125,9 +107,7 @@ $/ else
       case when metadata_JB_ID = 0 then @JB_ID else metadata_JB_ID end;
 $/ endif
     SET @updates = @@ROWCOUNT;
-$/ if metadata
-    EXEC $metadatabase$.metadata._WorkSetUpdates @workId, @operationsId, @updates;
-$/ endif
+    EXEC $metadatabase$.metadata._WorkSetUpdates @workId, @operationsId, @updates;   $/ when metadata
     END
 $sourceMeta.end$
 END

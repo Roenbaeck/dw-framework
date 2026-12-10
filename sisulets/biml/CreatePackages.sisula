@@ -53,9 +53,7 @@ $/ foreach attr in load.attributes where attr.hasKnot
                                 <OutputPath Name="Values">
                                     <Columns>
                                         <Column Operation="GroupBy" SourceColumn="$attr.source$" TargetColumn="$attr.knot$"/>
-$/ if load.hasMetadata
-                                        <Column Operation="Minimum" SourceColumn="$load.metadataSource$" />
-$/ endif
+                                        <Column Operation="Minimum" SourceColumn="$load.metadataSource$" />   $/ when load.hasMetadata
                                     </Columns>
                                 </OutputPath>
                             </OutputPaths>
@@ -78,9 +76,7 @@ $/ endfor
                                 <OutputPath Name="Values">
                                     <Columns>
                                         <Column Operation="GroupBy" SourceColumn="$knot.name$" TargetColumn="$knot.name$"/>
-$/ if load.hasMetadata
-                                        <Column Operation="Minimum" SourceColumn="$load.metadataSource$" />
-$/ endif
+                                        <Column Operation="Minimum" SourceColumn="$load.metadataSource$" />   $/ when load.hasMetadata
                                     </Columns>
                                 </OutputPath>
                             </OutputPaths>
@@ -98,9 +94,7 @@ $/ endif
                             <InputPath OutputPathName="$knot.name$__Lookup.NoMatch" />
                             <Columns>
                                 <Column SourceColumn="$knot.name$" TargetColumn="$knot.name$" />
-$/ if load.hasMetadata
-                                <Column SourceColumn="$load.metadataSource$" TargetColumn="Metadata_$knot.mnemonic$" />
-$/ endif
+                                <Column SourceColumn="$load.metadataSource$" TargetColumn="Metadata_$knot.mnemonic$" />   $/ when load.hasMetadata
                             </Columns>
                         </OleDbDestination>
 $/ endfor
@@ -113,8 +107,7 @@ $/ if load.noKeys
                         <OleDbSource Name="$load.source$" ConnectionName="$sourceDatabase$">
                             <DirectInput>$load.loadingSql$</DirectInput>
                         </OleDbSource>
-$/ else
-$/ if load.naturalToAnchor
+$/ elif load.naturalToAnchor
                         <OleDbSource Name="$load.source$" ConnectionName="$sourceDatabase$">
                             <DirectInput>
                                 DBCC TRACEON (610);
@@ -124,7 +117,7 @@ $/ if load.naturalToAnchor
                                     SELECT
                                         l.$load.anchorMnemonic$_ID,
 $/ foreach map in load.maps
-                                        t.$map.source$$/ if not map.last() ,$/ endif
+                                        t.$map.source$${not map.last() ? ","}$
 $/ endfor
                                     FROM (
                                         $load.loadingSql$
@@ -157,8 +150,7 @@ $/ endfor
                                     left($action, 1) as __Operation;
                             </DirectInput>
                         </OleDbSource>
-$/ else
-$/ if load.surrogateToAnchor
+$/ elif load.surrogateToAnchor
                         <OleDbSource Name="$load.source$" ConnectionName="$sourceDatabase$">
                             <DirectInput>
                                 DBCC TRACEON (610);
@@ -185,14 +177,10 @@ $/ endif
 $/ foreach map in load.surrogateSources
                                     src.$map.source$,
 $/ endfor
-$/ if load.hasMetadata
-                                    $load.metadataSource$,
-$/ endif
+                                    $load.metadataSource$,   $/ when load.hasMetadata
                                     left($action, 1) as __Operation;
                             </DirectInput>
                         </OleDbSource>
-$/ endif
-$/ endif
 $/ endif
 $/ if load.attributes
                         <ConditionalSplit Name="Known_Unknown">
@@ -266,9 +254,7 @@ $/ endif
 $/ foreach map in attr.related
                                 <Column SourceColumn="$map.source$" TargetColumn="$map.target$" />
 $/ endfor
-$/ if load.hasMetadata
-                                <Column SourceColumn="$load.metadataSource$" TargetColumn="Metadata_$attr.mnemonic$" />
-$/ endif
+                                <Column SourceColumn="$load.metadataSource$" TargetColumn="Metadata_$attr.mnemonic$" />   $/ when load.hasMetadata
                             </Columns>
                         </OleDbDestination>
 $/ endfor
@@ -311,9 +297,7 @@ $/ endif
 $/ foreach map in attr.related
                                 <Column SourceColumn="$map.source$" TargetColumn="$map.target$" />
 $/ endfor
-$/ if load.hasMetadata
-                                <Column SourceColumn="$load.metadataSource$" TargetColumn="Metadata_$attr.mnemonic$" />
-$/ endif
+                                <Column SourceColumn="$load.metadataSource$" TargetColumn="Metadata_$attr.mnemonic$" />   $/ when load.hasMetadata
                             </Columns>
                         </OleDbDestination>
 $/ endfor
