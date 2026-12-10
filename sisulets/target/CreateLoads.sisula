@@ -15,9 +15,7 @@ $/ foreach map in load.maps
 -- Map: $map.source$ to $map.target$ $map.deletableMarker$$map.roleComment$
 $/ endfor
 --
-$/ if load.hasDeletables
--- [D] marks deletable attributes
-$/ endif
+-- [D] marks deletable attributes   $/ when load.hasDeletables
 -- Generated: $generated$ by $username$
 -- From: $computer$ in the $domain$ domain
 --------------------------------------------------------------------------
@@ -74,12 +72,12 @@ $/ if load.isInsert
     -- Perform the actual insert ----------------------
     INSERT INTO [$target.database$].[$targetSchema$].[$load.target$] (
 $/ foreach map in load.insertMaps
-        [$map.target$]$/ if not map.last() ,$/ endif
+        [$map.target$]${not map.last() ? ","}$
 $/ endfor
     )
     SELECT
 $/ foreach map in load.insertMaps
-        [source].[$map.source$]$/ if not map.last() ,$/ endif
+        [source].[$map.source$]${not map.last() ? ","}$
 $/ endfor
 $/ if load.hasQuery
     FROM (
@@ -104,9 +102,7 @@ $/ endif
     ON (
 $/ foreach map in load.keyMaps
         [source].[$map.source$] = [target].[$map.target$]
-$/ if not map.last()
-    AND
-$/ endif
+    AND   $/ when not map.last()
 $/ endfor
 $/ if load.hasCondition
     AND (
@@ -117,12 +113,12 @@ $/ endif
 $/ if load.mergeInsertMaps
     WHEN NOT MATCHED THEN INSERT (
 $/ foreach map in load.mergeInsertMaps
-        [$map.target$]$/ if not map.last() ,$/ endif
+        [$map.target$]${not map.last() ? ","}$
 $/ endfor
     )
     VALUES (
 $/ foreach map in load.mergeInsertMaps
-        [source].[$map.source$]$/ if not map.last() ,$/ endif
+        [source].[$map.source$]${not map.last() ? ","}$
 $/ endfor
     )
 $/ endif
@@ -138,26 +134,22 @@ $/ if map.isStatic
 $/ else
         ([target].[$map.target$] is null OR [source].[$map.source$] <> [target].[$map.target$])
 $/ endif
-$/ if not map.last()
-    OR
-$/ endif
+    OR   $/ when not map.last()
 $/ endfor
     )
     THEN UPDATE
     SET
 $/ foreach map in load.updateMaps
-$/ if unitemporal and map.deletable and not map.isHistory
-        [target].$map.deletableColumn$ = 1,
-$/ endif
+        [target].$map.deletableColumn$ = 1,   $/ when unitemporal and map.deletable and not map.isHistory
 $/ if map.isStatic
         [target].[$map.target$] =
             CASE
                 WHEN ([target].[$map.target$] is null)
                 THEN [source].[$map.source$]
                 ELSE [target].[$map.target$]
-            END$/ if not map.last() ,$/ endif
+            END${not map.last() ? ","}$
 $/ else
-        [target].[$map.target$] = [source].[$map.source$]$/ if not map.last() ,$/ endif
+        [target].[$map.target$] = [source].[$map.source$]${not map.last() ? ","}$
 $/ endif
 $/ endfor
 $/ endif

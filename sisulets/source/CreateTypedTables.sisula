@@ -46,13 +46,13 @@ $/ foreach key in part.keys
         _$key.name$ as cast(HashBytes('MD5', $key.concat$) as varbinary(16)),
 $/ endfor
 $/ foreach term in part.terms
-        [$term.name$] $term.format$ $term.nullable$$/ if not term.last() or part.hasCalculations ,$/ endif
+        [$term.name$] $term.format$ $term.nullable$${not term.last() or part.hasCalculations ? ","}$
 $/ endfor
 $/ foreach calculation in part.calculations
 $/ if calculation.hasExpression
-        [$calculation.name$] as CAST($calculation.expression$ AS $calculation.format$) $calculation.persisted$$/ if not calculation.last() ,$/ endif
+        [$calculation.name$] as CAST($calculation.expression$ AS $calculation.format$) $calculation.persisted$${not calculation.last() ? ","}$
 $/ else
-        [$calculation.name$] $calculation.format$ $calculation.nullable$$/ if not calculation.last() ,$/ endif
+        [$calculation.name$] $calculation.format$ $calculation.nullable$${not calculation.last() ? ","}$
 $/ endif
 $/ endfor
     );

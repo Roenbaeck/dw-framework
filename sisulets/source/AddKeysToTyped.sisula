@@ -41,7 +41,7 @@ $/ if part.keys
 $/ foreach key in part.keys
         CONSTRAINT [$sourceSchema$_$key.name$_$part.qualified$_Typed] $key.type$ (
 $/ foreach component in key.components
-            [$component.of$]$/ if not component.last() ,$/ endif
+            [$component.of$]${not component.last() ? ","}$
 $/ endfor
         )$/ if key.last() ;$/ else ,$/ endif
 $/ endfor
